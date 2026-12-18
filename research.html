@@ -34,8 +34,7 @@ header-mask: 0.5
 
           <ul class="acad-chips">
             <li title="Date"><i class="fa fa-calendar"></i> {{ item.period }}</li>
-            <li title="Status"><i class="fa fa-check-circle-o"></i> {{ item.status }}</li>
-            <li title="Role"><i class="fa fa-user"></i> {{ item.role }}</li>
+            {% if item.location %}<li title="Location"><i class="fa fa-map-marker"></i> {{ item.location }}</li>{% endif %}
           </ul>
 
           <p class="acad-desc">{{ item.description }}</p>

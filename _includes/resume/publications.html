@@ -1,0 +1,17 @@
+<!-- Publications Section (generated from _data/research.yml) -->
+<div class="resume-section">
+    <h2>Publications</h2>
+    {% for section in site.data.research.sections %}{% for item in section.items %}
+    <div class="resume-item">
+        <div class="resume-item-header">
+            <h3>{{ item.title }}</h3>
+            <span class="resume-date">{{ item.period }}</span>
+        </div>
+        <div class="resume-organization">
+            <span class="resume-authors">{% for author in item.authors %}{% if author == 'Clement Wang' %}<strong>{{ author }}</strong>{% else %}{{ author }}{% endif %}{% unless forloop.last %}, {% endunless %}{% endfor %}</span>
+        </div>
+        <p class="resume-description">{{ item.venue }}{% if item.location %}, {{ item.location }}{% endif %}</p>
+    </div>
+    {% endfor %}{% endfor %}
+    <p class="resume-link"><a href="{{ site.baseurl }}/research/">Details and links →</a></p>
+</div>

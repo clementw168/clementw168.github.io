@@ -3,6 +3,7 @@
 #
 # short_title: optional, used in the compact summary on the home page
 # authors: list of names, "Clement Wang" is shown in bold
+# location: optional chip shown after the date (conference city)
 # links: icon (Font Awesome 4 name) and badge (small label) are optional;
 #        use post_slug to link to a blog post instead of url
 
@@ -13,11 +14,10 @@ sections:
       - title: Implicit Regularization of Mini-Batch Training in Graph Neural Networks
         short_title: Implicit regularization of mini-batch GNN training
         accent: blue
-        venue: arXiv preprint
+        venue: ICLR 2027
         icon: file-text-o
-        period: May 2026
-        status: Under review
-        role: First author
+        period: Apr 2027
+        location: San Francisco, USA
         authors:
           - Clement Wang
           - Antoine Vialle
@@ -46,8 +46,7 @@ sections:
         venue: BiDS 2023
         icon: globe
         period: Nov 2023
-        status: Published, peer-reviewed
-        role: First author
+        location: Vienna, Austria
         authors:
           - Clement Wang
           - Antoine Debouchage

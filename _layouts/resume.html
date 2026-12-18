@@ -136,6 +136,9 @@ layout: default
     opacity: 0.8;
     font-size: 0.9em;
     font-weight: 400;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-left: 16px;
 }
 
 .resume-organization {
@@ -151,6 +154,16 @@ layout: default
 .resume-company {
     font-weight: 500;
     color: var(--text-primary, #d1d5db);
+}
+
+.resume-authors {
+    font-weight: 400;
+    color: var(--text-secondary, #9ca3af);
+}
+
+.resume-authors strong {
+    font-weight: 700;
+    color: var(--text-primary, #e5e7eb);
 }
 
 .resume-location {
@@ -321,6 +334,7 @@ layout: default
     
     .resume-date {
         margin-top: 5px;
+        margin-left: 0;
     }
     
     .resume-organization {

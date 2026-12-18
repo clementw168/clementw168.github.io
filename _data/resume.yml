@@ -70,7 +70,7 @@ experience:
     company: Mirakl × Institut Polytechnique de Paris
     location: Paris, France
     achievements:
-      - "Benchmarked GNN mini-batch sampling: Random Node Sampling beats full-graph training on accuracy while running 2–12× faster with up to 3× less GPU memory, backed by a gradient-variance analysis (paper under review)"
+      - "Accepted at ICLR 2027: showed that Random Node Sampling matches or beats full-graph GNN training on 8 of 10 datasets, running 2–12× faster with up to 3× less GPU memory, and explained it with a gradient-variance regularization analysis"
       - Taught Graph Mining at Télécom Paris (130 students); supervised a 6-student Data Science & AI project and a GNN recommender-systems intern
     supervisor: Prof. Thomas Bonald
     supervisor_url: "https://perso.telecom-paristech.fr/bonald/Home_page.html"
@@ -173,7 +173,7 @@ highlights:
     period: "2023"
     duration: 3 months
     organization: ""
-    description: "Won the first prize on this student competition over 30 participants. We published a paper on our solution at Big Data From Space 2023."
+    description: "Won first prize among 30+ participants. Our solution was published at Big Data From Space 2023 (BiDS), Vienna."
     post_slug: satellite-images-competition-publication
     post_text: "Read more→"
 
