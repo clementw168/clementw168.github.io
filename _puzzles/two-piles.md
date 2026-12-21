@@ -3,7 +3,7 @@ title: "Two Piles of Stones"
 description: "Wythoff's game: finding a winning strategy makes the golden ratio appear"
 date: 2026-12-25
 time: 60           # 5, 15 or 60 (minutes)
-tags: [Game theory]
+tags: [Light brain teaser]
 ---
 
 There are two piles of stones, with **2026** and **3141** stones. Two players take turns. On each move, a player may either:
