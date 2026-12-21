@@ -11,4 +11,14 @@ layout: null
       "date"     : "{{ post.date }}"
     } {% unless forloop.last %},{% endunless %}
   {% endfor %}
+  {% for puzzle in site.puzzles %}
+    {% if forloop.first and site.posts.size > 0 %},{% endif %}
+    {
+      "title"    : "{{ puzzle.title | escape }}",
+      "subtitle" : "{{ puzzle.description | escape }}",
+      "tags"     : "puzzle, {{ puzzle.tags | join: ', ' }}",
+      "url"      : "{{ site.baseurl }}{{ puzzle.url }}",
+      "date"     : "{{ puzzle.date }}"
+    } {% unless forloop.last %},{% endunless %}
+  {% endfor %}
 ]

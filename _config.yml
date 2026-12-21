@@ -8,6 +8,20 @@ keyword: "Clement Wang, Clement, Wang, Clement Wang's personal website, clementw
 url: "https://clementw168.github.io" # your host, for absolute URL
 baseurl: "" # for example, '/blog' if your blog hosted on 'host/blog'
 
+# Puzzles: one markdown file per problem in _puzzles/, served at /puzzles/<file-name>/
+collections:
+  puzzles:
+    output: true
+    permalink: /puzzles/:name/
+
+defaults:
+  - scope:
+      type: puzzles
+    values:
+      layout: puzzle
+      header-img: "/img_compressed/unsplash/pedro-monteiro-HfIex7qwTlI-unsplash.jpg"
+      header-mask: 0.5
+
 # Publish posts or collection documents with a future date.
 future: true
 

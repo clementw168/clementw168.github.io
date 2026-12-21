@@ -1,0 +1,171 @@
+---
+layout: default
+title: "Puzzles"
+description: "Small problems to think about in your free time"
+header-img: "/img_compressed/unsplash/pedro-monteiro-HfIex7qwTlI-unsplash.jpg"
+header-mask: 0.5
+---
+
+<!-- Page Header -->
+{% include intro-header.html type='page' %}
+{% include puzzle-style.html %}
+
+{% assign puzzles = site.puzzles | sort: "date" | reverse %}
+{% assign all_tags = site.puzzles | map: "tags" | join: "," | split: "," | uniq | sort %}
+
+<div class="container">
+  <div class="row">
+    <div class="col-lg-10 col-lg-offset-1 col-md-10 col-md-offset-1 pz">
+
+      <p class="pz-intro">
+        Brain teasers I enjoyed, mostly the kind you can think about on a walk.
+        Each one has its own page, with the solution hidden until you ask for it.
+        The time is a rough guide to how long it takes to crack.
+      </p>
+
+      <div class="pz-filters" id="pz-filters">
+        <div class="pz-search">
+          <i class="fa fa-search" aria-hidden="true"></i>
+          <input type="search" id="pz-q" placeholder="Search puzzles (title, problem, source…)" aria-label="Search puzzles" autocomplete="off">
+        </div>
+        <div class="pz-frow" role="group" aria-label="Filter by time">
+          <span class="pz-flabel">Time</span>
+          <button type="button" class="pz-btn" data-time="" aria-pressed="true">Any</button>
+          <button type="button" class="pz-btn" data-time="5" aria-pressed="false">5 min</button>
+          <button type="button" class="pz-btn" data-time="15" aria-pressed="false">15 min</button>
+          <button type="button" class="pz-btn" data-time="60" aria-pressed="false">1 hour</button>
+        </div>
+        <div class="pz-frow">
+          <span class="pz-flabel">Paper</span>
+          <button type="button" class="pz-btn" id="pz-nopaper" aria-pressed="false">
+            <i class="fa fa-lightbulb-o"></i> No paper needed
+          </button>
+        </div>
+        {% if all_tags.size > 0 %}
+        <div class="pz-frow" role="group" aria-label="Filter by tag">
+          <span class="pz-flabel">Tags</span>
+          {% for tag in all_tags %}
+          <button type="button" class="pz-btn" data-tag="{{ tag | escape }}" aria-pressed="false">{{ tag }}<span class="pz-n"></span></button>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="pz-status">
+        <span id="pz-count" aria-live="polite">{{ puzzles.size }} puzzles</span>
+        <button type="button" class="pz-reset" id="pz-reset" hidden>Clear filters</button>
+      </div>
+
+      <div class="pz-grid" id="pz-grid">
+        {% for p in puzzles %}
+        <a class="pz-card t-{{ p.time }}" href="{{ p.url | prepend: site.baseurl }}"
+           data-time="{{ p.time }}" data-nopaper="{% if p.no_paper %}1{% else %}0{% endif %}"
+           data-tags="{{ p.tags | join: '|' | escape }}"
+           {%- comment -%} Searchable text: never the hint, solution or thoughts {%- endcomment -%}
+           {%- assign problem_text = p.content | split: "<!-- hint -->" | first | split: "<!-- solution -->" | first | strip_html | normalize_whitespace -%}
+           {%- assign tags_text = p.tags | join: " " -%}
+           {%- capture search_text -%}{{ p.title }} {{ p.description }} {{ p.source }} {{ tags_text }} {{ problem_text }}{%- endcapture %}
+           data-search="{{ search_text | escape }}">
+          <h3>{{ p.title }}</h3>
+          {% if p.description %}<p>{{ p.description }}</p>{% endif %}
+          {% include puzzle-chips.html p=p %}
+        </a>
+        {% endfor %}
+      </div>
+      <p class="pz-empty" id="pz-empty" hidden>No puzzle matches these filters yet.</p>
+
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var cards = [].slice.call(document.querySelectorAll('#pz-grid .pz-card'));
+  var timeBtns = [].slice.call(document.querySelectorAll('[data-time]')).filter(function (b) { return b.tagName === 'BUTTON'; });
+  var tagBtns = [].slice.call(document.querySelectorAll('button[data-tag]'));
+  var paperBtn = document.getElementById('pz-nopaper');
+  var countEl = document.getElementById('pz-count');
+  var emptyEl = document.getElementById('pz-empty');
+  var resetBtn = document.getElementById('pz-reset');
+  var searchEl = document.getElementById('pz-q');
+
+  // Lowercase and strip accents, so "theoreme" finds "théorème"
+  function fold(str) { return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  cards.forEach(function (c) { c._text = fold(c.dataset.search || ''); });
+
+  var state = { q: '', time: '', noPaper: false, tags: [] };
+
+  function tagsOf(card) { return card.dataset.tags ? card.dataset.tags.split('|') : []; }
+
+  // Read filters from the URL: ?time=5&paper=no&tag=probability&tag=logic
+  var q = new URLSearchParams(location.search);
+  state.q = q.get('q') || '';
+  searchEl.value = state.q;
+  state.time = ['5', '15', '60'].indexOf(q.get('time')) >= 0 ? q.get('time') : '';
+  state.noPaper = q.get('paper') === 'no';
+  state.tags = q.getAll('tag').filter(function (t) {
+    return tagBtns.some(function (b) { return b.dataset.tag === t; });
+  });
+
+  function matches(card, s) {
+    var words = fold(s.q).split(/\s+/).filter(Boolean);
+    if (!words.every(function (w) { return card._text.indexOf(w) >= 0; })) return false;
+    if (s.time && card.dataset.time !== s.time) return false;
+    if (s.noPaper && card.dataset.nopaper !== '1') return false;
+    var tags = tagsOf(card);
+    return s.tags.every(function (t) { return tags.indexOf(t) >= 0; });
+  }
+
+  function render() {
+    var shown = 0;
+    cards.forEach(function (c) {
+      var ok = matches(c, state);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+
+    timeBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.time === state.time)); });
+    paperBtn.setAttribute('aria-pressed', String(state.noPaper));
+    tagBtns.forEach(function (b) {
+      var t = b.dataset.tag;
+      var on = state.tags.indexOf(t) >= 0;
+      b.setAttribute('aria-pressed', String(on));
+      // How many puzzles you would see with this tag toggled on
+      var next = { q: state.q, time: state.time, noPaper: state.noPaper, tags: on ? state.tags : state.tags.concat([t]) };
+      var n = cards.filter(function (c) { return matches(c, next); }).length;
+      b.querySelector('.pz-n').textContent = n;
+    });
+
+    var filtered = state.q.trim() || state.time || state.noPaper || state.tags.length;
+    countEl.textContent = filtered
+      ? shown + ' of ' + cards.length + ' puzzles'
+      : cards.length + (cards.length === 1 ? ' puzzle' : ' puzzles');
+    resetBtn.hidden = !filtered;
+    emptyEl.hidden = shown > 0;
+
+    var p = new URLSearchParams();
+    if (state.q.trim()) p.set('q', state.q.trim());
+    if (state.time) p.set('time', state.time);
+    if (state.noPaper) p.set('paper', 'no');
+    state.tags.forEach(function (t) { p.append('tag', t); });
+    var qs = p.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+  }
+
+  timeBtns.forEach(function (b) {
+    b.addEventListener('click', function () { state.time = b.dataset.time; render(); });
+  });
+  paperBtn.addEventListener('click', function () { state.noPaper = !state.noPaper; render(); });
+  tagBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = b.dataset.tag, i = state.tags.indexOf(t);
+      if (i >= 0) state.tags.splice(i, 1); else state.tags.push(t);
+      render();
+    });
+  });
+  searchEl.addEventListener('input', function () { state.q = searchEl.value; render(); });
+  resetBtn.addEventListener('click', function () { state = { q: '', time: '', noPaper: false, tags: [] }; searchEl.value = ''; render(); });
+
+  render();
+})();
+</script>

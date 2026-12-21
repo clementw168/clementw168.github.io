@@ -1,0 +1,163 @@
+---
+layout: default
+---
+{% comment %}
+    A puzzle page. The markdown body is cut into sections by these markers,
+    each alone on its own line (everything but the problem and solution is optional):
+
+        Problem statement...
+        <!-- hint -->
+        ...
+        <!-- solution -->
+        ...
+        <!-- thoughts -->
+        ...
+        <!-- follow-up -->
+        Follow-up question (shown openly)...
+        <!-- follow-up-solution -->
+        ...
+{% endcomment %}
+
+{% assign solution = "" %}
+{% assign thoughts = "" %}
+{% assign followup = "" %}
+{% assign followup_solution = "" %}
+
+{% assign parts = content | split: "<!-- solution -->" %}
+{% assign before = parts[0] %}
+{% assign after = parts[1] | default: "" %}
+
+{% assign before_parts = before | split: "<!-- hint -->" %}
+{% assign problem = before_parts[0] %}
+{% comment %} Every extra "<!-- hint -->" marker starts another hint: Hint 1, Hint 2, ... {% endcomment %}
+{% assign hint_count = before_parts.size | minus: 1 %}
+
+{% assign followup_parts = after | split: "<!-- follow-up -->" %}
+{% assign after = followup_parts[0] | default: "" %}
+{% if followup_parts.size > 1 %}
+  {% assign fu_parts = followup_parts[1] | split: "<!-- follow-up-solution -->" %}
+  {% assign followup = fu_parts[0] %}
+  {% if fu_parts.size > 1 %}{% assign followup_solution = fu_parts[1] %}{% endif %}
+{% endif %}
+
+{% assign after_parts = after | split: "<!-- thoughts -->" %}
+{% assign solution = after_parts[0] | default: "" %}
+{% if after_parts.size > 1 %}{% assign thoughts = after_parts[1] %}{% endif %}
+
+<!-- Page Header -->
+{% include intro-header.html type='page' %}
+{% include puzzle-style.html %}
+
+<article class="container">
+  <div class="row">
+    <div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1 post-container pz">
+
+      <a class="pz-back" href="{{ site.baseurl }}/puzzles/"><i class="fa fa-angle-left"></i> All puzzles</a>
+
+      <div class="pz-meta">{% include puzzle-chips.html p=page links=true %}</div>
+      {% if page.source %}<p class="pz-source"><i class="fa fa-quote-left"></i> Source: {{ page.source }}</p>{% endif %}
+
+      <h2 class="pz-section-title">Problem</h2>
+      <div class="pz-problem">
+        {{ problem }}
+      </div>
+
+      {% if hint_count > 0 %}
+      {% for i in (1..hint_count) %}
+      {% assign hint = before_parts[i] %}
+      {% assign hint_text = hint | strip_html | strip %}
+      {% if hint_text != "" %}
+      <details class="pz-reveal">
+        <summary><i class="fa fa-lightbulb-o"></i> Hint{% if hint_count > 1 %} {{ i }}{% endif %}</summary>
+        <div class="pz-reveal-body">{{ hint }}</div>
+      </details>
+      {% endif %}
+      {% endfor %}
+      {% endif %}
+
+      {% assign solution_text = solution | strip_html | strip %}
+      {% if solution_text != "" %}
+      <details class="pz-reveal">
+        <summary><i class="fa fa-check-circle-o"></i> Solution</summary>
+        <div class="pz-reveal-body">{{ solution }}</div>
+      </details>
+      {% endif %}
+
+      {% assign thoughts_text = thoughts | strip_html | strip %}
+      {% if thoughts_text != "" %}
+      <details class="pz-reveal">
+        <summary><i class="fa fa-comment-o"></i> Thoughts</summary>
+        <div class="pz-reveal-body">{{ thoughts }}</div>
+      </details>
+      {% endif %}
+
+      {% assign followup_text = followup | strip_html | strip %}
+      {% if followup_text != "" %}
+      <h2 class="pz-section-title pz-followup-title">Follow-up</h2>
+      <div class="pz-problem">
+        {{ followup }}
+      </div>
+      {% assign followup_solution_text = followup_solution | strip_html | strip %}
+      {% if followup_solution_text != "" %}
+      <details class="pz-reveal">
+        <summary><i class="fa fa-check-circle-o"></i> Follow-up solution</summary>
+        <div class="pz-reveal-body">{{ followup_solution }}</div>
+      </details>
+      {% endif %}
+      {% endif %}
+
+      <hr style="visibility: hidden;">
+      <ul class="pager">
+        {% if page.previous.url %}
+        <li class="previous">
+          <a href="{{ page.previous.url | prepend: site.baseurl }}" title="{{ page.previous.title }}">
+            Previous<br><span>{{ page.previous.title }}</span>
+          </a>
+        </li>
+        {% endif %}
+        {% if page.next.url %}
+        <li class="next">
+          <a href="{{ page.next.url | prepend: site.baseurl }}" title="{{ page.next.title }}">
+            Next<br><span>{{ page.next.title }}</span>
+          </a>
+        </li>
+        {% endif %}
+      </ul>
+
+      {% comment %} Up to 3 other puzzles sharing at least one tag {% endcomment %}
+      {% assign related_count = 0 %}
+      {% capture related_cards %}
+        {% for other in site.puzzles %}
+          {% if other.url == page.url or related_count >= 3 %}{% continue %}{% endif %}
+          {% assign shared = false %}
+          {% for tag in other.tags %}{% if page.tags contains tag %}{% assign shared = true %}{% endif %}{% endfor %}
+          {% if shared %}
+            {% assign related_count = related_count | plus: 1 %}
+            <a class="pz-card t-{{ other.time }}" href="{{ other.url | prepend: site.baseurl }}">
+              <h3>{{ other.title }}</h3>
+              {% include puzzle-chips.html p=other %}
+            </a>
+          {% endif %}
+        {% endfor %}
+      {% endcapture %}
+      {% if related_count > 0 %}
+      <section class="pz-related">
+        <h2 class="pz-section-title">Related puzzles</h2>
+        <div class="pz-grid">{{ related_cards }}</div>
+      </section>
+      {% endif %}
+
+    </div>
+  </div>
+</article>
+
+{% unless page.mathjax == false %}{% include mathjax_support.html %}{% endunless %}
+
+<script>
+// MathJax can mis-measure formulas inside a closed <details>: re-render on open.
+document.querySelectorAll('.pz-reveal').forEach(function (d) {
+  d.addEventListener('toggle', function () {
+    if (d.open && window.MathJax && MathJax.Hub) MathJax.Hub.Queue(['Rerender', MathJax.Hub, d]);
+  });
+});
+</script>

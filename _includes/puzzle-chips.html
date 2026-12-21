@@ -1,0 +1,23 @@
+{% comment %}
+    Chips for one puzzle: time, no-paper, tags.
+    @param p      - the puzzle document
+    @param links  - if true, tags link to the filtered list page
+{% endcomment %}
+{% assign p = include.p %}
+<ul class="pz-chips t-{{ p.time }}">
+    <li class="pz-chip pz-time" title="Expected thinking time">
+        <i class="fa fa-clock-o"></i> {% if p.time == 60 %}1 hour{% else %}{{ p.time }} min{% endif %}
+    </li>
+    {% if p.no_paper %}
+    <li class="pz-chip pz-nopaper" title="Doable in your head, without paper">
+        <i class="fa fa-lightbulb-o"></i> No paper needed
+    </li>
+    {% endif %}
+    {% for tag in p.tags %}
+    {% if include.links %}
+    <li><a class="pz-chip" href="{{ site.baseurl }}/puzzles/?tag={{ tag | url_encode }}"><i class="fa fa-tag"></i> {{ tag }}</a></li>
+    {% else %}
+    <li class="pz-chip"><i class="fa fa-tag"></i> {{ tag }}</li>
+    {% endif %}
+    {% endfor %}
+</ul>
